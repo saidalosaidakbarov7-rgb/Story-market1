@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mahsulot — STROYMARKET</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="product">
+
+<div id="headerMount"></div>
+
+<div class="breadcrumb wrap">
+  <a href="index.html" data-i18n="breadcrumb_home">Bosh sahifa</a> <span class="sep">/</span>
+  <a href="catalog.html" data-i18n="nav_catalog">Katalog</a> <span class="sep">/</span>
+  <span id="crumbName">...</span>
+</div>
+
+<section class="section--tight">
+  <div class="wrap">
+    <div class="pd-layout" id="pdLayout">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--white);border-top:2px solid var(--concrete-300);">
+  <div class="wrap">
+    <div class="section-head">
+      <div><h2 data-i18n="related_title" style="font-size:26px;">O'xshash mahsulotlar</h2></div>
+    </div>
+    <div class="prod-grid" id="relatedGrid"></div>
+  </div>
+</section>
+
+<div id="footerMount"></div>
+<div id="cartDrawerMount"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/cart.js"></script>
+<script src="assets/js/partials.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+let CURRENT_PRODUCT = null;
+let ALL_PRODUCTS_PD = [];
+let ALL_CATS_PD = [];
+
+function relatedCardHTML(p){
+  const cat = ALL_CATS_PD.find(c=>c.id===p.category);
+  const stockKey = p.stock==="in"?"in_stock":p.stock==="low"?"low_stock":"out_stock";
+  return `<div class="prod-card">
+    <span class="prod-card__tab" style="background:var(--${cat?cat.tab:'rebar-green'});">${tField(cat?.name)||''}</span>
+    <a href="product.html?id=${p.id}" class="prod-card__img">${p.img?`<img src="${p.img}" alt="">`:`<span style="font-family:var(--font-mono);color:var(--text-mute);font-size:12px;">${p.sku}</span>`}</a>
+    <div class="prod-card__body">
+      <span class="prod-card__sku">${p.sku}</span>
+      <a href="product.html?id=${p.id}"><h4>${tField(p.name)}</h4></a>
+      <span class="stock-badge ${p.stock}">${t(stockKey)}</span>
+      <div class="price">${formatPrice(p.price)} <small>/ ${t(p.unit)}</small></div>
+    </div>
+    <div class="prod-card__footer">
+      <button class="btn btn--dark add-cart-btn" data-id="${p.id}" ${p.stock==='out'?'disabled':''}>${t('add_to_cart')}</button>
+    </div>
+  </div>`;
+}
+
+function renderProduct(p){
+  const cat = ALL_CATS_PD.find(c=>c.id===p.category);
+  const stockKey = p.stock==="in"?"in_stock":p.stock==="low"?"low_stock":"out_stock";
+  document.getElementById("crumbName").textContent = tField(p.name);
+  document.title = tField(p.name) + " — STROYMARKET";
+
+  document.getElementById("pdLayout").innerHTML = `
+    <div class="pd-gallery">${p.img?`<img src="${p.img}" alt="">`:`<span style="font-family:var(--font-mono);color:var(--text-mute);">${p.sku}</span>`}</div>
+    <div class="pd-info">
+      <span class="stock-badge ${p.stock}">${t(stockKey)}</span>
+      <h1>${tField(p.name)}</h1>
+      <div class="sku">SKU: ${p.sku} · ${tField(cat?.name)}</div>
+      <div class="pd-price">${formatPrice(p.price)} <small>/ ${t(p.unit)}</small></div>
+      <h4 style="margin-bottom:8px;" data-i18n="product_description">Tavsif</h4>
+      <p class="pd-desc">${tField(p.desc)}</p>
+      ${p.specs && p.specs.length ? `
+        <h4 style="margin-bottom:4px;" data-i18n="product_specs">Xususiyatlari</h4>
+        <div class="pd-specs">${p.specs.map(s=>`<div class="spec-row"><span>${tField(s.label)}</span><span>${s.value}</span></div>`).join("")}</div>
+      ` : ""}
+      <div class="pd-actions">
+        <div class="qty-ctrl" style="border:2px solid var(--charcoal);border-radius:3px;padding:6px 10px;">
+          <button id="pdQtyDec" style="border:none;">–</button>
+          <span id="pdQtyVal">1</span>
+          <button id="pdQtyInc" style="border:none;">+</button>
+        </div>
+        <button class="btn btn--primary" id="pdAddBtn" ${p.stock==='out'?'disabled':''}>${t('add_to_cart')}</button>
+      </div>
+    </div>
+  `;
+
+  let qty = 1;
+  document.getElementById("pdQtyInc").addEventListener("click", ()=>{ qty++; document.getElementById("pdQtyVal").textContent = qty; });
+  document.getElementById("pdQtyDec").addEventListener("click", ()=>{ if(qty>1) qty--; document.getElementById("pdQtyVal").textContent = qty; });
+  document.getElementById("pdAddBtn").addEventListener("click", ()=>{
+    Cart.add(p, qty);
+    showToast(t("toast_added"));
+  });
+
+  const related = ALL_PRODUCTS_PD.filter(x=>x.category===p.category && x.id!==p.id).slice(0,4);
+  document.getElementById("relatedGrid").innerHTML = related.map(relatedCardHTML).join("");
+  document.querySelectorAll("#relatedGrid .add-cart-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const rp = ALL_PRODUCTS_PD.find(x=>x.id===btn.dataset.id);
+      if(rp){ Cart.add(rp,1); showToast(t("toast_added")); }
+    });
+  });
+}
+
+async function loadProduct(){
+  const id = new URLSearchParams(window.location.search).get("id");
+  ALL_CATS_PD = await DB.getCategories();
+  ALL_PRODUCTS_PD = await DB.getProducts();
+  CURRENT_PRODUCT = ALL_PRODUCTS_PD.find(p=>p.id===id) || ALL_PRODUCTS_PD[0];
+  if(CURRENT_PRODUCT) renderProduct(CURRENT_PRODUCT);
+}
+
+document.addEventListener("partialsready", loadProduct);
+document.addEventListener("langchange", ()=>{ if(CURRENT_PRODUCT) renderProduct(CURRENT_PRODUCT); });
+</script>
+</body>
+</html>

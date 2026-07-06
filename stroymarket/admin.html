@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — STROYMARKET</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="admin">
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="wrap">
+    <div class="login-box">
+      <div class="logo" style="margin-bottom:20px;">STROY<span>MARKET</span> <span class="tag">ADMIN</span></div>
+      <h3 data-i18n="admin_login_title">Admin panelga kirish</h3>
+      <div id="demoNotice" class="hidden-modal" style="background:#FBEBD0;color:#95610C;padding:10px 12px;border-radius:4px;font-size:12.5px;margin-bottom:16px;font-family:var(--font-mono);">
+        DEMO REJIM: Firebase ulanmagan. Kirish uchun: <b>admin@stroymarket.uz</b> / <b>admin123</b>
+      </div>
+      <form id="loginForm">
+        <div class="form-field">
+          <label data-i18n="admin_email">Email</label>
+          <input type="email" name="email" required value="admin@stroymarket.uz">
+        </div>
+        <div class="form-field">
+          <label data-i18n="admin_password">Parol</label>
+          <input type="password" name="password" required value="admin123">
+        </div>
+        <div id="loginError" style="color:var(--brick);font-size:13px;margin-bottom:12px;"></div>
+        <button type="submit" class="btn btn--primary btn--full" data-i18n="admin_login_btn">Kirish</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN SHELL -->
+<div class="admin-shell hidden-modal" id="adminShell">
+  <aside class="admin-side">
+    <div class="logo">STROY<span>MARKET</span></div>
+    <a href="#dashboard" class="nav-link active" data-view="dashboard" data-i18n="admin_dashboard">Boshqaruv paneli</a>
+    <a href="#products" class="nav-link" data-view="products" data-i18n="admin_products">Mahsulotlar</a>
+    <a href="#orders" class="nav-link" data-view="orders" data-i18n="admin_orders">Buyurtmalar</a>
+    <a href="#" id="logoutBtn" data-i18n="admin_logout" style="margin-top:20px;color:var(--brick);">Chiqish</a>
+  </aside>
+  <main class="admin-main">
+
+    <div id="view-dashboard" class="admin-view">
+      <div class="admin-topbar"><h2 style="font-size:26px;" data-i18n="admin_dashboard">Boshqaruv paneli</h2></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="label" data-i18n="admin_stat_products">Mahsulotlar</div><div class="val" id="statProducts">0</div></div>
+        <div class="stat-card"><div class="label" data-i18n="admin_stat_orders">Yangi buyurtmalar</div><div class="val" id="statOrders">0</div></div>
+        <div class="stat-card"><div class="label" data-i18n="admin_stat_revenue">Bugungi savdo (taxminiy)</div><div class="val" id="statRevenue">0</div></div>
+        <div class="stat-card"><div class="label" data-i18n="admin_stat_lowstock">Kam qolgan tovarlar</div><div class="val" id="statLowstock">0</div></div>
+      </div>
+      <canvas id="salesChart" height="90"></canvas>
+    </div>
+
+    <div id="view-products" class="admin-view hidden-modal">
+      <div class="admin-topbar">
+        <h2 style="font-size:26px;" data-i18n="admin_products">Mahsulotlar</h2>
+        <button class="btn btn--primary" id="addProductBtn" data-i18n="admin_add_product">+ Mahsulot qo'shish</button>
+      </div>
+      <table class="admin-table">
+        <thead><tr><th>SKU</th><th data-i18n="nav_home">Nomi</th><th data-i18n="filter_category">Kategoriya</th><th data-i18n="cart_total">Narx</th><th data-i18n="filter_availability">Holat</th><th></th></tr></thead>
+        <tbody id="productsTbody"></tbody>
+      </table>
+    </div>
+
+    <div id="view-orders" class="admin-view hidden-modal">
+      <div class="admin-topbar"><h2 style="font-size:26px;" data-i18n="admin_orders">Buyurtmalar</h2></div>
+      <table class="admin-table">
+        <thead><tr><th>#</th><th>Mijoz</th><th>Telefon</th><th data-i18n="cart_total">Jami</th><th>Kanal</th><th>Holat</th><th></th></tr></thead>
+        <tbody id="ordersTbody"></tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<!-- PRODUCT FORM MODAL -->
+<div class="modal-backdrop hidden-modal" id="productModal">
+  <div class="modal">
+    <h3 id="productModalTitle">Mahsulot qo'shish</h3>
+    <form id="productForm">
+      <input type="hidden" name="id">
+      <div class="form-row">
+        <div class="form-field"><label>SKU</label><input type="text" name="sku" required></div>
+        <div class="form-field">
+          <label data-i18n="filter_category">Kategoriya</label>
+          <select name="category" id="categorySelect" required></select>
+        </div>
+      </div>
+      <div class="form-field"><label>Nomi (UZ)</label><input type="text" name="name_uz" required></div>
+      <div class="form-row">
+        <div class="form-field"><label>Nomi (RU)</label><input type="text" name="name_ru"></div>
+        <div class="form-field"><label>Nomi (TR)</label><input type="text" name="name_tr"></div>
+      </div>
+      <div class="form-field"><label>Tavsif (UZ)</label><textarea name="desc_uz"></textarea></div>
+      <div class="form-row">
+        <div class="form-field"><label>Tavsif (RU)</label><textarea name="desc_ru"></textarea></div>
+        <div class="form-field"><label>Tavsif (TR)</label><textarea name="desc_tr"></textarea></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Narx (so'm)</label><input type="number" name="price" required min="0"></div>
+        <div class="form-field">
+          <label>O'lchov birligi</label>
+          <select name="unit">
+            <option value="unit_piece">dona</option>
+            <option value="unit_bag">qop</option>
+            <option value="unit_m2">m²</option>
+            <option value="unit_m3">m³</option>
+            <option value="unit_meter">metr</option>
+            <option value="unit_kg">kg</option>
+            <option value="unit_ton">tonna</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label data-i18n="filter_availability">Mavjudligi</label>
+          <select name="stock">
+            <option value="in">Mavjud</option>
+            <option value="low">Kam qoldi</option>
+            <option value="out">Tugagan</option>
+          </select>
+        </div>
+        <div class="form-field"><label>Rasm URL (ixtiyoriy)</label><input type="text" name="img" placeholder="https://..."></div>
+      </div>
+      <div class="form-field"><label><input type="checkbox" name="featured" style="width:auto;display:inline-block;margin-right:6px;">Tanlanganlarga qo'shish</label></div>
+      <div style="display:flex;gap:10px;margin-top:10px;">
+        <button type="button" class="btn btn--ghost" style="color:var(--charcoal);border-color:var(--charcoal);" id="productCancelBtn">✕</button>
+        <button type="submit" class="btn btn--primary btn--full">Saqlash</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/cart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
