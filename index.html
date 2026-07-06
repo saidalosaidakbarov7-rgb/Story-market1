@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STROYMARKET — Qurilish materiallari ombori | Toshkent</title>
+<meta name="description" content="Sement, g'isht, armatura, bo'yoq va asboblar — Toshkentdagi ishonchli qurilish materiallari ombori. Tez yetkazib berish.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="home">
+
+<div id="headerMount"></div>
+
+<section class="hero">
+  <div class="hero__bg"></div>
+  <div class="wrap hero__inner">
+    <div>
+      <div class="hero__eyebrow" data-i18n="hero_eyebrow">Toshkent • Qurilish materiallari ombori</div>
+      <h1><span data-i18n="hero_title_1">Qurilish uchun</span> <em data-i18n="hero_title_2">hammasi bir joyda</em></h1>
+      <p class="lead" data-i18n="hero_lead">Sement, g'isht, armatura, bo'yoq va asboblar — omborimizdan to'g'ridan-to'g'ri.</p>
+      <div class="hero__ctas">
+        <a href="catalog.html" class="btn btn--primary" data-i18n="hero_cta_catalog">Katalogni ko'rish</a>
+        <a href="#contact" class="btn btn--ghost" data-i18n="hero_cta_contact">Bog'lanish</a>
+      </div>
+    </div>
+    <div class="hero__panel">
+      <h3 data-i18n="hero_panel_title">Bugungi narxlar</h3>
+      <div class="spec-row"><span data-i18n="spec_cement">Sement M400 (50kg)</span><span>38 000 so'm</span></div>
+      <div class="spec-row"><span data-i18n="spec_brick">(dona)</span><span>1 400 so'm</span></div>
+      <div class="spec-row"><span data-i18n="spec_rebar">Armatura 12mm (metr)</span><span>14 500 so'm</span></div>
+      <div class="spec-row"><span data-i18n="spec_sand">Qum (m³)</span><span>320 000 so'm</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow" data-i18n="categories_eyebrow">Kategoriyalar</span>
+        <h2 data-i18n="categories_title">Nima qidiryapsiz?</h2>
+        <p data-i18n="categories_lead">50 dan ortiq mahsulot, 6 ta asosiy kategoriyada.</p>
+      </div>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--white);border-top:2px solid var(--concrete-300);border-bottom:2px solid var(--concrete-300);">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow" data-i18n="featured_eyebrow">Tanlangan</span>
+        <h2 data-i18n="featured_title">Ko'p sotiladigan mahsulotlar</h2>
+      </div>
+      <a href="catalog.html" class="btn btn--dark" data-i18n="view_all">Barchasini ko'rish</a>
+    </div>
+    <div class="prod-grid" id="featuredGrid"></div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow" data-i18n="why_eyebrow">Nega biz?</span>
+        <h2 data-i18n="why_title">10 yildan ortiq tajriba</h2>
+      </div>
+    </div>
+    <div class="cat-grid">
+      <div class="cat-card" style="--tab-color:var(--rebar-green);">
+        <span class="n">01</span>
+        <h3 data-i18n="why_1_title" style="font-size:19px;">Sifat kafolati</h3>
+        <p style="font-size:13px;color:var(--text-mute);text-transform:none;font-family:var(--font-body);" data-i18n="why_1_text"></p>
+      </div>
+      <div class="cat-card" style="--tab-color:var(--brick);">
+        <span class="n">02</span>
+        <h3 data-i18n="why_2_title" style="font-size:19px;">Tez yetkazib berish</h3>
+        <p style="font-size:13px;color:var(--text-mute);text-transform:none;font-family:var(--font-body);" data-i18n="why_2_text"></p>
+      </div>
+      <div class="cat-card" style="--tab-color:var(--hazard);">
+        <span class="n">03</span>
+        <h3 data-i18n="why_3_title" style="font-size:19px;">Optom narxlar</h3>
+        <p style="font-size:13px;color:var(--text-mute);text-transform:none;font-family:var(--font-body);" data-i18n="why_3_text"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact" style="background:var(--charcoal);color:var(--concrete-100);">
+  <div class="wrap" style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;">
+    <div>
+      <span class="eyebrow" data-i18n="nav_contact" style="color:var(--hazard);">Aloqa</span>
+      <h2 style="color:var(--concrete-100);margin-top:8px;font-size:32px;" id="contactAddress">Toshkent sh., Chilonzor tumani</h2>
+      <p style="color:var(--concrete-300);margin-top:14px;" id="contactPhone">+998 90 123 45 67</p>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <a class="btn btn--primary" id="waLink" target="_blank">WhatsApp</a>
+      <a class="btn btn--ghost" id="tgLink" target="_blank">Telegram</a>
+    </div>
+  </div>
+</section>
+
+<div id="footerMount"></div>
+<div id="cartDrawerMount"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/cart.js"></script>
+<script src="assets/js/partials.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+function tabClass(id){
+  const c = CATEGORY_DEFS.find(c=>c.id===id);
+  return c ? `var(--${c.tab})` : "var(--rebar-green)";
+}
+
+async function loadHome(){
+  const cats = await DB.getCategories();
+  const products = await DB.getProducts();
+
+  const catGrid = document.getElementById("catGrid");
+  catGrid.innerHTML = cats.map(c=>{
+    const count = products.filter(p=>p.category===c.id).length;
+    return `<a href="catalog.html?cat=${c.id}" class="cat-card" style="--tab-color:var(--${c.tab});">
+      <span class="n">${c.id.toUpperCase()}</span>
+      <h3>${tField(c.name)}</h3>
+      <span class="count">${count} SKU</span>
+    </a>`;
+  }).join("");
+
+  const featured = products.filter(p=>p.featured).slice(0,4);
+  const list = featured.length ? featured : products.slice(0,4);
+  document.getElementById("featuredGrid").innerHTML = list.map(p=>productCardHTML(p)).join("");
+  attachAddToCartHandlers(products);
+
+  document.getElementById("waLink").href = `https://wa.me/${SITE_CONTACTS.whatsapp}`;
+  document.getElementById("tgLink").href = `https://t.me/${SITE_CONTACTS.telegram}`;
+  const lang = getLang();
+  document.getElementById("contactAddress").textContent = SITE_CONTACTS["address_"+lang] || SITE_CONTACTS.address_uz;
+  document.getElementById("contactPhone").textContent = SITE_CONTACTS.phone;
+}
+
+function productCardHTML(p){
+  const cat = CATEGORY_DEFS.find(c=>c.id===p.category);
+  const stockKey = p.stock==="in"?"in_stock":p.stock==="low"?"low_stock":"out_stock";
+  return `<div class="prod-card">
+    <span class="prod-card__tab" style="--tab-color:var(--${cat?cat.tab:'rebar-green'});background:var(--${cat?cat.tab:'rebar-green'});">${tField(cat?.name)||''}</span>
+    <a href="product.html?id=${p.id}" class="prod-card__img">${p.img?`<img src="${p.img}" alt="">`:`<span style="font-family:var(--font-mono);color:var(--text-mute);font-size:12px;">${p.sku}</span>`}</a>
+    <div class="prod-card__body">
+      <span class="prod-card__sku">${p.sku}</span>
+      <a href="product.html?id=${p.id}"><h4>${tField(p.name)}</h4></a>
+      <span class="stock-badge ${p.stock}">${t(stockKey)}</span>
+      <div class="price">${formatPrice(p.price)} <small>/ ${t(p.unit)}</small></div>
+    </div>
+    <div class="prod-card__footer">
+      <button class="btn btn--dark add-cart-btn" data-id="${p.id}" ${p.stock==='out'?'disabled':''}>${t('add_to_cart')}</button>
+    </div>
+  </div>`;
+}
+
+function attachAddToCartHandlers(products){
+  document.querySelectorAll(".add-cart-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const p = products.find(x=>x.id===btn.dataset.id);
+      if(p){ Cart.add(p,1); showToast(t("toast_added")); }
+    });
+  });
+}
+
+document.addEventListener("partialsready", loadHome);
+document.addEventListener("langchange", loadHome);
+</script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Katalog — STROYMARKET</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="catalog">
+
+<div id="headerMount"></div>
+
+<div class="breadcrumb wrap">
+  <a href="index.html" data-i18n="breadcrumb_home">Bosh sahifa</a> <span class="sep">/</span> <span data-i18n="nav_catalog">Katalog</span>
+</div>
+
+<section class="section--tight">
+  <div class="wrap">
+    <h1 style="font-size:36px;margin-bottom:24px;" data-i18n="catalog_title">Katalog</h1>
+    <div class="catalog-layout">
+      <aside class="filters">
+        <h4 data-i18n="filter_category">Kategoriya</h4>
+        <div class="group" id="catFilterGroup"></div>
+
+        <h4 data-i18n="filter_price">Narx oralig'i</h4>
+        <div class="group">
+          <input type="range" id="priceRange" min="0" max="700000" step="5000" value="700000">
+          <div class="price-range-vals"><span>0</span><span id="priceRangeVal">700 000</span></div>
+        </div>
+
+        <h4 data-i18n="filter_availability">Mavjudligi</h4>
+        <div class="group" id="stockFilterGroup">
+          <label><input type="checkbox" value="in" checked> <span data-i18n="in_stock">Mavjud</span></label>
+          <label><input type="checkbox" value="low" checked> <span data-i18n="low_stock">Kam qoldi</span></label>
+          <label><input type="checkbox" value="out" checked> <span data-i18n="out_stock">Tugagan</span></label>
+        </div>
+      </aside>
+
+      <div>
+        <div class="toolbar">
+          <input type="search" id="searchInput" data-i18n-placeholder="search_placeholder" placeholder="Mahsulot qidirish...">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span data-i18n="sort_label">Saralash:</span>
+            <select id="sortSelect">
+              <option value="popular" data-i18n="sort_popular">Mashhur</option>
+              <option value="price_asc" data-i18n="sort_price_asc">Narx: arzondan</option>
+              <option value="price_desc" data-i18n="sort_price_desc">Narx: qimmatdan</option>
+              <option value="new" data-i18n="sort_new">Yangi qo'shilgan</option>
+            </select>
+          </div>
+        </div>
+        <div class="result-count" id="resultCount" style="margin-bottom:14px;"></div>
+        <div class="prod-grid" id="prodGrid"></div>
+        <div class="empty-state hidden-modal" id="emptyState">
+          <h3 data-i18n="no_results_title">Hech narsa topilmadi</h3>
+          <p data-i18n="no_results_text">Filtrlarni o'zgartirib ko'ring.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footerMount"></div>
+<div id="cartDrawerMount"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/cart.js"></script>
+<script src="assets/js/partials.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+let ALL_PRODUCTS = [];
+let ALL_CATS = [];
+
+function productCardHTML(p){
+  const cat = ALL_CATS.find(c=>c.id===p.category);
+  const stockKey = p.stock==="in"?"in_stock":p.stock==="low"?"low_stock":"out_stock";
+  return `<div class="prod-card">
+    <span class="prod-card__tab" style="background:var(--${cat?cat.tab:'rebar-green'});">${tField(cat?.name)||''}</span>
+    <a href="product.html?id=${p.id}" class="prod-card__img">${p.img?`<img src="${p.img}" alt="">`:`<span style="font-family:var(--font-mono);color:var(--text-mute);font-size:12px;">${p.sku}</span>`}</a>
+    <div class="prod-card__body">
+      <span class="prod-card__sku">${p.sku}</span>
+      <a href="product.html?id=${p.id}"><h4>${tField(p.name)}</h4></a>
+      <span class="stock-badge ${p.stock}">${t(stockKey)}</span>
+      <div class="price">${formatPrice(p.price)} <small>/ ${t(p.unit)}</small></div>
+    </div>
+    <div class="prod-card__footer">
+      <button class="btn btn--dark add-cart-btn" data-id="${p.id}" ${p.stock==='out'?'disabled':''}>${t('add_to_cart')}</button>
+    </div>
+  </div>`;
+}
+
+function getFilters(){
+  const catChecked = [...document.querySelectorAll("#catFilterGroup input:checked")].map(i=>i.value);
+  const stockChecked = [...document.querySelectorAll("#stockFilterGroup input:checked")].map(i=>i.value);
+  const maxPrice = Number(document.getElementById("priceRange").value);
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const sort = document.getElementById("sortSelect").value;
+  return {catChecked, stockChecked, maxPrice, query, sort};
+}
+
+function applyFilters(){
+  const {catChecked, stockChecked, maxPrice, query, sort} = getFilters();
+  let list = ALL_PRODUCTS.filter(p=>{
+    if(catChecked.length && !catChecked.includes(p.category)) return false;
+    if(!stockChecked.includes(p.stock)) return false;
+    if(p.price > maxPrice) return false;
+    if(query && !tField(p.name).toLowerCase().includes(query) && !p.sku.toLowerCase().includes(query)) return false;
+    return true;
+  });
+  if(sort==="price_asc") list.sort((a,b)=>a.price-b.price);
+  else if(sort==="price_desc") list.sort((a,b)=>b.price-a.price);
+  else if(sort==="new") list.sort((a,b)=> (b.id > a.id ? 1 : -1));
+  else list.sort((a,b)=> (b.featured?1:0) - (a.featured?1:0));
+
+  const grid = document.getElementById("prodGrid");
+  const empty = document.getElementById("emptyState");
+  document.getElementById("resultCount").textContent = `${list.length} ${t('results_count')}`;
+  if(list.length===0){
+    grid.innerHTML = "";
+    empty.classList.remove("hidden-modal");
+  }else{
+    empty.classList.add("hidden-modal");
+    grid.innerHTML = list.map(productCardHTML).join("");
+    document.querySelectorAll(".add-cart-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const p = ALL_PRODUCTS.find(x=>x.id===btn.dataset.id);
+        if(p){ Cart.add(p,1); showToast(t("toast_added")); }
+      });
+    });
+  }
+}
+
+async function loadCatalog(){
+  ALL_CATS = await DB.getCategories();
+  ALL_PRODUCTS = await DB.getProducts();
+
+  const catGroup = document.getElementById("catFilterGroup");
+  const urlParams = new URLSearchParams(window.location.search);
+  const preselect = urlParams.get("cat");
+  catGroup.innerHTML = ALL_CATS.map(c=>`
+    <label><input type="checkbox" value="${c.id}" ${(!preselect || preselect===c.id)?'checked':''}> <span>${tField(c.name)}</span></label>
+  `).join("");
+
+  applyFilters();
+
+  document.querySelectorAll("#catFilterGroup input").forEach(i=> i.addEventListener("change", applyFilters));
+  document.querySelectorAll("#stockFilterGroup input").forEach(i=> i.addEventListener("change", applyFilters));
+  document.getElementById("priceRange").addEventListener("input", (e)=>{
+    document.getElementById("priceRangeVal").textContent = new Intl.NumberFormat("ru-RU").format(e.target.value);
+    applyFilters();
+  });
+  document.getElementById("searchInput").addEventListener("input", applyFilters);
+  document.getElementById("sortSelect").addEventListener("change", applyFilters);
+}
+
+document.addEventListener("partialsready", loadCatalog);
+document.addEventListener("langchange", loadCatalog);
+</script>
+</body>
+</html>
